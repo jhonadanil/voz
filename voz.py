@@ -30,7 +30,8 @@ CARPETA = Path.home() / "Videos" / "VozEnOff"
 CONFIG = Path.home() / ".voz.json"
 FRECUENCIA = 48000
 COLUMNA = FRECUENCIA // 120  # muestras por barra: la pantalla enseña unos 6 s
-FILAS_ONDA = 2
+FILAS_ONDA = 4
+GANANCIA_ONDA = 1.8  # solo para dibujar; no cambia el audio
 CELDA = (10, 20)  # píxeles por carácter en los gráficos Sixel de Windows Terminal
 # Quita retumbe, reduce ruido de fondo y ajusta el volumen para YouTube (-14 LUFS).
 FILTROS = "highpass=f=80,afftdn=nf=-25,loudnorm=I=-14:TP=-1.5:LRA=11"
@@ -39,7 +40,7 @@ FILTROS = "highpass=f=80,afftdn=nf=-25,loudnorm=I=-14:TP=-1.5:LRA=11"
 TEXTO, SUBTEXTO, APAGADO, LINEA = "#cdd6f4", "#a6adc8", "#6c7086", "#45475a"
 MAUVE, ROJO, AMARILLO, VERDE = "#cba6f7", "#f38ba8", "#f9e2af", "#a6e3a1"
 COLOR_ONDA = MAUVE
-RESALTE = "#313244"
+LECTURA = "#7f849c"  # guion sin el ratón encima
 FILA_GUION = 4  # primera fila del guion en pantalla
 MOVIMIENTOS = ("arriba", "abajo", "repag", "avpag", "rueda_arriba", "rueda_abajo")
 
@@ -154,8 +155,8 @@ def imagen_onda(picos, ancho, alto):
     if recientes:
         valores[-len(recientes):] = recientes
     centro = alto / 2
-    # La potencia agranda un poco la voz, que si no se ve muy baja.
-    media = np.maximum(0.5, np.clip(valores, 0, 1) ** 0.7 * (centro - 2))
+    # Escala lineal, para que los picos destaquen sobre el resto.
+    media = np.maximum(0.5, np.clip(valores * GANANCIA_ONDA, 0, 1) * (centro - 1))
     distancia = np.abs(np.arange(alto) + 0.5 - centro)
     return distancia[:, None] <= media[None, :]
 
@@ -276,8 +277,8 @@ class Voz:
             fila = y - FILA_GUION
             if margen <= x < margen + util and 0 <= fila < len(visibles):
                 encima = visibles[fila][1]
-        return [Text(linea, f"bold {TEXTO} on {RESALTE}" if encima is not None and n == encima
-                     else SUBTEXTO) for linea, n in visibles]
+        return [Text(linea, f"bold {TEXTO}" if encima is not None and n == encima
+                     else LECTURA) for linea, n in visibles]
 
     @staticmethod
     def atajos(*pares):
@@ -340,7 +341,7 @@ class Voz:
 
     def alto_guion(self):
         """Líneas de guion en la pantalla de grabación."""
-        return max(3, self.medidas()[1] - 3)
+        return max(3, self.medidas()[1] - FILAS_ONDA - 1)
 
     @staticmethod
     def botones(*pares):
@@ -358,7 +359,9 @@ class Voz:
         if satura:
             nivel.append("  satura", ROJO)
         # Con gráficos se dejan las filas libres para la imagen.
-        hueco = [Text()] * FILAS_ONDA if self.graficos else [self.onda_texto(onda, pausado), Text()]
+        hueco = [Text()] * FILAS_ONDA
+        if not self.graficos:
+            hueco[FILAS_ONDA // 2] = self.onda_texto(onda, pausado)
         pie = [
             *hueco,
             nivel,
