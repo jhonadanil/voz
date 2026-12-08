@@ -1,0 +1,17 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "voz"
+version = "0.1.0"
+description = "Graba voces en off desde la terminal, con el guion en pantalla."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy", "rich", "sounddevice>=0.5", "soundfile"]
+
+[project.scripts]
+voz = "voz:main"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["voz.py", "terminal.py"]
