@@ -13,6 +13,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libportaudio2
+        # La máquina de pruebas no tiene sonido: se arranca un servidor virtual.
+        run: |
+          sudo apt-get update && sudo apt-get install -y libportaudio2 pulseaudio
+          pulseaudio --start --exit-idle-time=-1
       - run: uv run --python 3.13 --no-project --with . python tests/probar.py
       - run: uv tool install --python 3.13 .
