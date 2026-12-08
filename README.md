@@ -67,3 +67,7 @@ El ratón depende de que la terminal lo admita. En una ventana antigua de Git Ba
 uv run voz.py
 uv run --with . python tests/probar.py   # prueba sin micrófono
 ```
+
+## Licencia
+
+[MIT](LICENSE)
