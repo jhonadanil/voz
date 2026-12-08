@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy", "rich", "sounddevice>=0.5", "soundfile"]
 # ///
-"""voz: graba voces en off desde la terminal, con el guion en pantalla."""
+"""Voz Off Recorder CLI: graba voces en off desde la terminal, con el guion en pantalla."""
 
 import argparse
 import json
@@ -26,6 +26,16 @@ from rich.text import Text
 
 from terminal import Entrada
 
+NOMBRE = "voz off recorder cli"
+# Logo de la pantalla de inicio, al estilo del panel de LazyVim.
+LOGO = (
+    "██╗   ██╗ ██████╗ ███████╗    ██████╗ ███████╗███████╗",
+    "██║   ██║██╔═══██╗╚══███╔╝   ██╔═══██╗██╔════╝██╔════╝",
+    "██║   ██║██║   ██║  ███╔╝    ██║   ██║█████╗  █████╗  ",
+    "╚██╗ ██╔╝██║   ██║ ███╔╝     ██║   ██║██╔══╝  ██╔══╝  ",
+    " ╚████╔╝ ╚██████╔╝███████╗   ╚██████╔╝██║     ██║     ",
+    "  ╚═══╝   ╚═════╝ ╚══════╝    ╚═════╝ ╚═╝     ╚═╝     ",
+)
 CARPETA = Path.home() / "Videos" / "VozEnOff"
 CONFIG = Path.home() / ".voz.json"
 FRECUENCIA = 48000
@@ -257,7 +267,9 @@ class Voz:
             t.truncate(util, overflow="ellipsis")
             return Text(" " * margen) + t
 
-        cabecera = Text.assemble(("voz", f"bold {MAUVE}"), "  ", estado)
+        # En ventanas estrechas se acorta el nombre para no tapar el cronómetro.
+        cabe = len(NOMBRE) + len(estado[0]) + len(derecha) + 3 <= util
+        cabecera = Text.assemble((NOMBRE if cabe else "voz", f"bold {MAUVE}"), "  ", estado)
         cabecera.append(" " * max(1, util - cabecera.cell_len - len(derecha)))
         cabecera.append(derecha, APAGADO)
         cuerpo = (cuerpo + [Text()] * alto)[:alto]
@@ -288,6 +300,17 @@ class Voz:
             t.append(f" {accion}   ", APAGADO)
         return t
 
+    def logo(self, libres):
+        """El nombre en grande y centrado; nada si la ventana es pequeña."""
+        util = self.medidas()[0]
+        ancho = len(LOGO[0])
+        if util < ancho or libres < len(LOGO) + 2:
+            return []
+        filas = [Text(" " * ((util - ancho) // 2) + linea, MAUVE) for linea in LOGO]
+        subtitulo = "R E C O R D E R   C L I".center(util).rstrip()
+        hueco = [Text()] * (2 if libres >= len(LOGO) + 4 else 1)
+        return [*filas, *hueco[1:], Text(subtitulo, SUBTEXTO), *hueco]
+
     def inicio(self):
         def opcion(tecla, etiqueta, valor, color=TEXTO):
             return Text.assemble((f"{tecla}  ", MAUVE), (f"{etiqueta:<12}", SUBTEXTO), (valor, color))
@@ -313,6 +336,8 @@ class Voz:
         if self.ver_guion:
             cuerpo = self.cuerpo_guion()
             pie[1] = self.atajos(("enter", "grabar"), ("esc", "menú"), ("q", "salir"))
+        else:
+            cuerpo = self.logo(self.medidas()[1] - len(cuerpo)) + cuerpo
         return self.pantalla(("listo", SUBTEXTO), "", cuerpo, pie)
 
     def onda_texto(self, onda, pausado):
@@ -517,7 +542,7 @@ class Voz:
 
 
 def main():
-    p = argparse.ArgumentParser(prog="voz", description="Graba voces en off.")
+    p = argparse.ArgumentParser(prog="voz", description="Voz Off Recorder CLI: graba voces en off.")
     p.add_argument("nombre", nargs="*", help="nombre de la toma; 'mics' lista los micrófonos")
     p.add_argument("-g", "--guion", help="archivo .txt o .md con el guion")
     p.add_argument("-o", "--carpeta", help="carpeta donde guardar la voz")

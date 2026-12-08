@@ -1,4 +1,4 @@
-# voz
+# Voz Off Recorder CLI
 
 Graba voces en off desde la terminal, con el guion en pantalla.
 
@@ -27,7 +27,11 @@ Además:
 
 FFmpeg solo hace falta para la copia `_limpio`.
 
-Actualizar: `uv tool upgrade voz`. Desinstalar: `uv tool uninstall voz`.
+El comando para abrirla es `voz`.
+
+Actualizar: `uv tool upgrade voz-off-recorder-cli`. Desinstalar: `uv tool uninstall voz-off-recorder-cli`.
+
+Si la instalaste cuando el paquete se llamaba `voz`, ejecuta `uv tool uninstall voz` y vuelve a instalar.
 
 ## Usar
 

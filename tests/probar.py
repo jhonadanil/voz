@@ -65,6 +65,17 @@ def estilos():
     return {t.plain: str(t.style) for t in app.cuerpo_guion()}
 
 
+def inicio():
+    with app.consola.capture() as captura:
+        app.consola.print(app.inicio())
+    return captura.get()
+
+
+assert voz.LOGO[0] in inicio() and "micro" in inicio() and "salir" in inicio()
+app.consola.width = 50
+assert voz.LOGO[0] not in inicio(), "en ventanas estrechas no hay logo"
+app.consola.width = 84
+
 assert not any("bold" in e for e in estilos().values()), "sin ratón no se resalta nada"
 margen = app.medidas()[2]
 app.raton = (margen + 1, voz.FILA_GUION + 2)

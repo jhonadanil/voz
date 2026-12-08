@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "voz"
+name = "voz-off-recorder-cli"
 version = "0.1.0"
 description = "Graba voces en off desde la terminal, con el guion en pantalla."
 readme = "README.md"
